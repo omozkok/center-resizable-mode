@@ -17,7 +17,7 @@ import net.runelite.client.plugins.PluginDescriptor;
 import net.runelite.client.ui.DrawManager;
 
 @PluginDescriptor(
-	name = "center-resizable-mode",
+	name = "Center Resizable Mode",
 	description = "Center the view between the left edge and the open side panel",
 	tags = {"camera", "viewport", "inventory", "resizable"}
 )
