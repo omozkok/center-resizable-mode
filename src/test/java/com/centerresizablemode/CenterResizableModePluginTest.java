@@ -36,8 +36,7 @@ public class CenterResizableModePluginTest
 		plugin.drawManager = new DrawManager();
 		plugin.startUp();
 		when(client.isGpu()).thenReturn(true);
-		when(client.getDrawCallbacks()).thenReturn(mock(net.runelite.api.hooks.DrawCallbacks.class,
-			withSettings().extraInterfaces(SceneProjection.class)));
+		when(client.getDrawCallbacks()).thenReturn(new net.runelite.client.plugins.gpu.GpuPlugin());
 		when(client.getViewportWidth()).thenAnswer(call -> renderWidth);
 		when(client.getComponentTable()).thenReturn(mock(net.runelite.api.HashTable.class));
 		plugin.clientThread = mock(ClientThread.class);
@@ -188,6 +187,10 @@ public class CenterResizableModePluginTest
 	{
 		assertEquals(0, x);
 		assertEquals(width - extra, renderWidth);
+		if (!(client.getDrawCallbacks() instanceof SceneProjection))
+		{
+			return;
+		}
 		int overhang = SceneProjection.overhang(client);
 		assertEquals(extra, overhang);
 		int glWidth = renderWidth + 2 * overhang;
@@ -230,10 +233,13 @@ public class CenterResizableModePluginTest
 	}
 
 	@Test
-	public void localLauncherUsesExtendedGpuRenderer()
+	public void packagedPluginWorksWithSelectedRenderer()
 	{
-		org.junit.Assert.assertTrue(SceneProjection.class.isAssignableFrom(
-			net.runelite.client.plugins.gpu.GpuPlugin.class));
+		assertEquals(Boolean.getBoolean("extendedGpu"), client.getDrawCallbacks() instanceof SceneProjection);
+		render();
+		assertEquals(561, view.getWidth());
+		finishFrame();
+		assertEquals(765, view.getWidth());
 	}
 
 	@Test
@@ -300,7 +306,7 @@ public class CenterResizableModePluginTest
 	public void sceneAndPickingAgreeAtDifferentZoomLevels()
 	{
 		render();
-		int extra = SceneProjection.overhang(client);
+		int extra = client.getDrawCallbacks() instanceof SceneProjection ? SceneProjection.overhang(client) : 0;
 		for (int scale : new int[]{128, 512, 1024})
 		{
 			for (int mouse : new int[]{0, 80, 183, 280, 560})

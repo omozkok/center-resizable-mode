@@ -110,10 +110,9 @@ public class CenterResizableModePlugin extends Plugin
 		if (dialog != openDialog)
 		{
 			openDialog = dialog;
-			refreshLayout = dialog != 0 && client.getDrawCallbacks() instanceof SceneProjection;
+			refreshLayout = dialog != 0 && client.isGpu();
 		}
 		if (viewport == null || viewport.isHidden() || edge == width || !client.isGpu()
-			|| !(client.getDrawCallbacks() instanceof SceneProjection)
 			|| viewport.getWidthMode() != WidgetSizeMode.MINUS || viewport.getRelativeX() != 0
 			|| dialog != 0 || visible(InterfaceID.Settings.INFINITE)
 			|| client.getComponentTable().get(InterfaceID.ToplevelOsrsStretch.MAINMODAL) != null
